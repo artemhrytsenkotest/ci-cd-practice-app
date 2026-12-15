@@ -24,3 +24,10 @@ jobs:
         path: .
     - id: deployment
       uses: actions/deploy-pages@v4
+    - name: Trigger the tests repo
+      env:
+        GH_TOKEN: ${{ secrets.TESTS_REPO_DISPATCH_TOKEN }}
+      run: |
+        gh api repos/artemhrytsenkotest/ci-cd-practice/dispatches \
+          -f event_type=app-deployed \
+          -f "client_payload[url]=${{ steps.deployment.outputs.page_url }}"
