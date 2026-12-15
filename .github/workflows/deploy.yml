@@ -8,7 +8,28 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/configure-pages@v5
+    - uses: actions/upload-pages-artifact@v3
+      with:
+        path: .
+    - name: Upload the raw build for the E2E gate
+      uses: actions/upload-artifact@v4
+      with:
+        name: app-site
+        path: .
+
+  e2e-gate:
+    needs: build
+    uses: artemhrytsenkotest/ci-cd-practice/.github/workflows/e2e-reusable.yml@main
+    with:
+      artifact-name: app-site
+
   deploy:
+    needs: e2e-gate
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -17,11 +38,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-    - uses: actions/checkout@v4
-    - uses: actions/configure-pages@v5
-    - uses: actions/upload-pages-artifact@v3
-      with:
-        path: .
     - id: deployment
       uses: actions/deploy-pages@v4
     - name: Trigger the tests repo
